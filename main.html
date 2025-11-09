@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Binary ↔ ASCII Converter</title>
+  <meta name="description" content="Convert between text and binary (ASCII/UTF-8) in your browser. Perfect for demos and learning." />
+  <style>
+    :root {
+      --bg: #0b1220; /* deep blue */
+      --panel: #0f172a; /* slate-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --accent: #60a5fa; /* blue-400 */
+      --accent-2: #34d399; /* emerald-400 */
+      --ink: #e5e7eb; /* gray-200 */
+      --ink-2: #cbd5e1; /* slate-300 */
+      --danger: #fb7185; /* rose-400 */
+      --ring: rgba(96,165,250,0.6);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--ink); background: radial-gradient(1200px 800px at 10% 0%, #0e1b31 0%, var(--bg) 50%, #070c15 100%);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    h1 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin: 0; letter-spacing: 0.3px; }
+    .tag { color: var(--muted); font-size: 0.95rem; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border: 1px solid rgba(148,163,184,0.2); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(2,6,23,0.55), inset 0 1px 0 rgba(255,255,255,0.05); }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 930px){ .grid { grid-template-columns: 1fr 1fr; } }
+    .panel { padding: 16px; }
+    label { display: block; font-weight: 600; margin: 4px 0 8px; color: var(--ink-2); }
+    textarea {
+      width: 100%; min-height: 220px; resize: vertical; padding: 12px 12px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.25); background: #0b1324; color: var(--ink);
+      outline: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; }
+    .btn {
+      appearance: none; border: 1px solid rgba(148,163,184,0.25); background: linear-gradient(180deg, rgba(59,130,246,0.18), rgba(59,130,246,0.10)); color: #eaf2ff;
+      padding: 10px 14px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform .05s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover { border-color: rgba(96,165,250,0.7); }
+    .btn:active { transform: translateY(1px); }
+    .btn.alt { background: linear-gradient(180deg, rgba(52,211,153,0.22), rgba(52,211,153,0.12)); border-color: rgba(52,211,153,0.4); }
+    .btn.ghost { background: transparent; }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+    input[type="text"], select {
+      background: #0b1324; color: var(--ink); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 8px 10px; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+    .pill { font-size: .95rem; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .error { color: var(--danger); margin: 6px 0 0; min-height: 1.2em; }
+    footer { margin-top: 24px; color: var(--muted); font-size: .95rem; }
+    kbd { border: 1px solid rgba(148,163,184,0.25); border-bottom-width: 2px; border-radius: 6px; padding: 2px 6px; background:#0b1324; color: var(--ink-2); }
+    .chips { display:flex; flex-wrap: wrap; gap: 8px; margin-top:6px; }
+    .chip { border:1px solid rgba(148,163,184,0.25); padding: 4px 8px; border-radius: 999px; color: var(--ink-2); cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Binary ↔ ASCII Converter</h1>
+      <div class="tag">Client‑side • No data leaves your browser</div>
+    </header>
+
+    <div class="card panel">
+      <div class="grid">
+        <section>
+          <label for="text">Text</label>
+          <textarea id="text" placeholder="Type or paste text here… e.g., Hello"></textarea>
+          <div class="controls">
+            <button class="btn" id="toBinary">Text → Binary</button>
+            <button class="btn ghost" id="copyBinary">Copy Binary</button>
+          </div>
+          <div class="pill">Encodes using 8‑bit ASCII/UTF‑8 for typical English text.</div>
+        </section>
+
+        <section>
+          <label for="binary">Binary</label>
+          <textarea id="binary" placeholder="e.g., 01001000 01100101 01101100 01101100 01101111"></textarea>
+          <div class="controls">
+            <button class="btn alt" id="toText">Binary → Text</button>
+            <button class="btn ghost" id="copyText">Copy Text</button>
+          </div>
+          <div id="err" class="error" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <hr style="border:0; border-top:1px solid rgba(148,163,184,0.25); margin: 16px 0 12px;">
+
+      <div class="row">
+        <strong>Options:</strong>
+        <label class="row" style="gap:6px">
+          <span class="muted">Bits:</span>
+          <select id="bits">
+            <option value="8" selected>8</option>
+            <option value="7">7</option>
+          </select>
+        </label>
+        <label class="row" style="gap:6px">
+          <span class="muted">Delimiter:</span>
+          <select id="delim">
+            <option value="space" selected>Space</option>
+            <option value="comma">Comma</option>
+            <option value="newline">Newline</option>
+            <option value="none">None (continuous)</option>
+          </select>
+        </label>
+        <label class="row" style="gap:6px">
+          <input type="checkbox" id="strict" checked />
+          <span class="muted">Strict validation</span>
+        </label>
+        <button class="btn ghost" id="example">Fill example</button>
+        <button class="btn ghost" id="clearAll">Clear</button>
+      </div>
+
+      <div class="chips">
+        <span class="chip" data-example="Hello">Hello</span>
+        <span class="chip" data-example="ASCII">ASCII</span>
+        <span class="chip" data-example="01001000 01101001">Binary “Hi”</span>
+      </div>
+    </div>
+
+    <footer>
+      Tips: Paste continuous binary and set <em>Delimiter</em> to <strong>None</strong>. Use <kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <kbd>⌘</kbd>+<kbd>Enter</kbd> to convert the focused box.
+      <br>Made for education—works fully offline once loaded.
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const $ = (sel) => document.querySelector(sel);
+  const textEl = $('#text');
+  const binEl = $('#binary');
+  const errEl = $('#err');
+  const bitsEl = $('#bits');
+  const delimEl = $('#delim');
+  const strictEl = $('#strict');
+
+  function pad(n, width){
+    const s = n.toString(2);
+    return s.length >= width ? s.slice(-width) : '0'.repeat(width - s.length) + s;
+  }
+
+  function byteGroupsFromContinuous(str, width){
+    const out = [];
+    for(let i=0; i<str.length; i+=width){ out.push(str.slice(i, i+width)); }
+    return out;
+  }
+
+  function sanitizeBinaryInput(raw){
+    // keep 0/1 and basic delimiters
+    return raw.replace(/[^01\n,\s]/g, '').trim();
+  }
+
+  function splitBinary(raw, width){
+    // Decide splitting strategy based on selected delimiter
+    const mode = delimEl.value;
+    if(mode === 'none'){
+      const clean = raw.replace(/\s|,/g, '');
+      return byteGroupsFromContinuous(clean, width);
+    }
+    if(mode === 'comma'){
+      return raw.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    if(mode === 'newline'){
+      return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    }
+    // default space: split on any whitespace
+    return raw.split(/\s+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function joinWithDelimiter(chunks){
+    const mode = delimEl.value;
+    if(mode === 'comma') return chunks.join(',');
+    if(mode === 'newline') return chunks.join('\n');
+    if(mode === 'none') return chunks.join('');
+    return chunks.join(' ');
+  }
+
+  function textToBinary(){
+    errEl.textContent = '';
+    const width = parseInt(bitsEl.value, 10);
+    const chars = Array.from(textEl.value);
+    const bins = chars.map(ch => {
+      const code = ch.codePointAt(0);
+      // For non-ASCII code points, encode as UTF-8 bytes
+      if(code > 0x7F){
+        const utf8 = new TextEncoder().encode(ch);
+        return Array.from(utf8).map(b => pad(b, 8));
+      } else {
+        return [pad(code, width)];
+      }
+    }).flat();
+    binEl.value = joinWithDelimiter(bins);
+  }
+
+  function binaryToText(){
+    errEl.textContent = '';
+    const width = parseInt(bitsEl.value, 10);
+    let raw = sanitizeBinaryInput(binEl.value);
+    if(!raw){ textEl.value = ''; return; }
+
+    const groups = splitBinary(raw, width);
+
+    if(strictEl.checked){
+      // Validate all groups are exactly `width` bits and only 0/1
+      for(const g of groups){
+        if(!/^([01]{" + width + "})$/.test(g)){
+          errEl.textContent = `Invalid group "${g}" — expected exactly ${width} bits.`;
+          return;
+        }
+      }
+    } else {
+      // Drop any fragments not matching width
+      for(let i=groups.length-1; i>=0; i--){ if(groups[i].length !== width) groups.splice(i,1); }
+    }
+
+    try{
+      if(width === 8){
+        // Attempt UTF‑8 decoding for nicer behavior on non‑ASCII
+        const bytes = new Uint8Array(groups.map(g => parseInt(g,2)));
+        textEl.value = new TextDecoder('utf-8', {fatal:false}).decode(bytes);
+      } else {
+        // 7-bit ASCII only
+        const s = groups.map(g => String.fromCharCode(parseInt(g,2))).join('');
+        textEl.value = s;
+      }
+    } catch(e){
+      errEl.textContent = 'Decoding error. Check your input and options.';
+    }
+  }
+
+  // Buttons
+  $('#toBinary').addEventListener('click', textToBinary);
+  $('#toText').addEventListener('click', binaryToText);
+  $('#copyBinary').addEventListener('click', () => { navigator.clipboard.writeText(binEl.value || ''); });
+  $('#copyText').addEventListener('click', () => { navigator.clipboard.writeText(textEl.value || ''); });
+  $('#clearAll').addEventListener('click', () => { textEl.value = ''; binEl.value=''; errEl.textContent=''; });
+
+  // Example filler
+  const examplePairs = [
+    { t: 'Hello', b: '01001000 01100101 01101100 01101100 01101111' },
+    { t: 'ASCII', b: '01000001 01010011 01000011 01001001 01001001' },
+    { t: 'Hi', b: '01001000 01101001' }
+  ];
+  $('#example').addEventListener('click', () => {
+    const pick = examplePairs[Math.floor(Math.random()*examplePairs.length)];
+    textEl.value = pick.t; binEl.value = pick.b; errEl.textContent = '';
+  });
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const ex = chip.getAttribute('data-example');
+      if(ex.startsWith('010')){ binEl.value = ex; binaryToText(); }
+      else { textEl.value = ex; textToBinary(); }
+    });
+  });
+
+  // Keyboard shortcuts
+  [textEl, binEl].forEach(el => {
+    el.addEventListener('keydown', (e) => {
+      if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){
+        if(el === textEl) textToBinary(); else binaryToText();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
